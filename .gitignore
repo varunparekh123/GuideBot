@@ -1,0 +1,36 @@
+# Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+DerivedData/
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# AppCode / JetBrains
+.idea/
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Secrets
+.env
+*.env
+Secrets.plist
+Config.plist
+
+# GuideBot debug screenshots
+GuideBotScreenshots/
+Screenshots/
+
+# Logs
+*.log
+
+# Xcode schemes can contain local env vars/secrets
+*.xcscheme
+GuideBot.xcodeproj/xcshareddata/xcschemes/
+GuideBot.xcodeproj/xcuserdata/
