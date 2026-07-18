@@ -14,15 +14,18 @@ final class GuidanceSessionManager {
     private var currentStepNumber = 0
     private let maxAISteps = 5
     private var isProcessingClick = false
+    private let imageGridRenderer: ImageGridRenderer
 
     init(
         overlayController: OverlayWindowController,
         screenCaptureManager: ScreenCaptureManager,
-        aiClient: AIClient
+        aiClient: AIClient,
+        imageGridRenderer: ImageGridRenderer
     ) {
         self.overlayController = overlayController
         self.screenCaptureManager = screenCaptureManager
         self.aiClient = aiClient
+        self.imageGridRenderer = imageGridRenderer
     }
 
     func startGuidance(
@@ -214,12 +217,6 @@ final class GuidanceSessionManager {
         }
     }
 
-    private func updateStatus(_ message: String) {
-        DispatchQueue.main.async {
-            self.onStatusUpdate?(message)
-        }
-    }
-    
     private func captureCleanScreenForAI() async throws -> NSImage {
         await MainActor.run {
             self.overlayController.hide()
@@ -229,5 +226,11 @@ final class GuidanceSessionManager {
         try? await Task.sleep(nanoseconds: 150_000_000)
 
         return try await screenCaptureManager.captureMainDisplay()
+    }
+    
+    private func updateStatus(_ message: String) {
+        DispatchQueue.main.async {
+            self.onStatusUpdate?(message)
+        }
     }
 }

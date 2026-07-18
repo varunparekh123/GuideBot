@@ -7,20 +7,24 @@ final class GuideBotAppModel: ObservableObject {
     let screenCaptureManager: ScreenCaptureManager
     let aiClient: AIClient
     let guidanceSessionManager: GuidanceSessionManager
+    let imageGridRenderer: ImageGridRenderer
 
     init() {
         let overlayController = OverlayWindowController()
         let screenCaptureManager = ScreenCaptureManager()
         let aiClient = AIClient()
+        let imageGridRenderer = ImageGridRenderer()
 
         self.overlayController = overlayController
         self.screenCaptureManager = screenCaptureManager
         self.aiClient = aiClient
+        self.imageGridRenderer = imageGridRenderer
 
         self.guidanceSessionManager = GuidanceSessionManager(
             overlayController: overlayController,
             screenCaptureManager: screenCaptureManager,
-            aiClient: aiClient
+            aiClient: aiClient,
+            imageGridRenderer: imageGridRenderer
         )
     }
 

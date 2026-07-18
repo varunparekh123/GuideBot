@@ -127,6 +127,8 @@ final class AIClient {
         - If isComplete is true, set instruction to "Done", explain what was completed, and set target x, y, width, and height to 0.
         - Do not ask the user to repeat an action that has already been completed.
         - For Finder folder creation: if a new folder exists, is being renamed, or a newly created folder is visible/selected, treat the task as complete.
+        - For navigation goals like "open Downloads", the goal is complete only if the target location is currently selected/open in the main app window.
+        - If Downloads is merely visible in the Finder sidebar but Recents or another folder is still selected, the goal is not complete. The next step should be to click Downloads.
 
         UI rules:
         - Do NOT complete the task yourself.
@@ -141,6 +143,7 @@ final class AIClient {
         - For small targets, use a rectangle at least 50 wide and 30 high.
         - The target rectangle should be easy for a human to click, not pixel-perfect tiny.
         - Avoid placing the target on top of the GuideBot window.
+        - Prefer larger in-window controls over small menu bar targets when both are valid.
 
         App/window rules:
         - Ignore the GuideBot window, Xcode, the Dock, browser windows, and unrelated background apps unless the user's goal is about them.
