@@ -145,6 +145,11 @@ final class AIClient {
         - Avoid placing the target on top of the GuideBot window.
         - Prefer larger in-window controls over small menu bar targets when both are valid.
 
+        Semantic target rules:
+        - Always include targetLabel and targetRole when isComplete is false.
+        - targetLabel should be the visible text/name of the UI element when available.
+        - targetRole should describe the type of element, such as button, sidebar item, menu item, text field, toolbar icon, tab, or folder.
+        
         App/window rules:
         - Ignore the GuideBot window, Xcode, the Dock, browser windows, and unrelated background apps unless the user's goal is about them.
         - If the app needed for the user's goal is not visible or not open, the next step should be to open or switch to that app.
@@ -163,10 +168,13 @@ final class AIClient {
         Return ONLY valid JSON.
         No markdown.
         No text outside JSON.
+        
 
         JSON format:
         {
           "isComplete": false,
+          "targetLabel": "Downloads",
+          "targetRole": "Finder sidebar item",
           "instruction": "Click ...",
           "explanation": "This helps because ...",
           "target": {

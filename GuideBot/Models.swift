@@ -10,6 +10,8 @@ import CoreGraphics
 
 struct GuideResponse: Codable {
     let isComplete: Bool
+    let targetLabel: String?
+    let targetRole: String?
     let instruction: String
     let explanation: String
     let target: HighlightTarget

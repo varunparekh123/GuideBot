@@ -166,6 +166,10 @@ final class GuidanceSessionManager {
 
         currentTarget = friendlyTarget
 
+        print("AI target label:", response.targetLabel ?? "nil")
+        print("AI target role:", response.targetRole ?? "nil")
+        print("AI target box:", response.target)
+        
         overlayController.show(
             target: friendlyTarget,
             instruction: response.instruction,
