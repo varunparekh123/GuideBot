@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build GuideBot
+        run: |
+          xcodebuild \
+            -project GuideBot.xcodeproj \
+            -scheme GuideBot \
+            -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/GuideBotDerived" \
+            CODE_SIGNING_ALLOWED=NO \
+            build

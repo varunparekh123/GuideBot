@@ -5,6 +5,7 @@ final class GuidanceSessionManager {
     private let overlayController: OverlayWindowController
     private let screenCaptureManager: ScreenCaptureManager
     private let aiClient: AIClient
+    private let accessibilityInspector: AccessibilityInspector
 
     private var currentGoal: String = ""
     private var currentTarget: HighlightTarget?
@@ -15,17 +16,22 @@ final class GuidanceSessionManager {
     private let maxAISteps = 5
     private var isProcessingClick = false
     private let imageGridRenderer: ImageGridRenderer
+    private var lastTargetKey: String?
+    private var repeatedTargetCount = 0
+    private let maximumRepeatedTargets = 2
 
     init(
         overlayController: OverlayWindowController,
         screenCaptureManager: ScreenCaptureManager,
         aiClient: AIClient,
-        imageGridRenderer: ImageGridRenderer
+        imageGridRenderer: ImageGridRenderer,
+        accessibilityInspector: AccessibilityInspector
     ) {
         self.overlayController = overlayController
         self.screenCaptureManager = screenCaptureManager
         self.aiClient = aiClient
         self.imageGridRenderer = imageGridRenderer
+        self.accessibilityInspector = accessibilityInspector
     }
 
     func startGuidance(
@@ -38,6 +44,8 @@ final class GuidanceSessionManager {
         self.onStatusUpdate = onStatusUpdate
         self.currentStepNumber = 0
         self.isProcessingClick = false
+        self.lastTargetKey = nil
+        self.repeatedTargetCount = 0
 
         aiClient.resetMockSession()
         startMouseListener()
@@ -57,6 +65,8 @@ final class GuidanceSessionManager {
         currentTarget = nil
         currentStepNumber = 0
         isProcessingClick = false
+        lastTargetKey = nil
+        repeatedTargetCount = 0
 
         updateStatus("Guidance stopped.")
         onStatusUpdate = nil
@@ -159,16 +169,37 @@ final class GuidanceSessionManager {
         }
 
         let screenFrame = NSScreen.main?.frame ?? .zero
-        let friendlyTarget = response.target.padded(
+        let resolvedTarget = resolveTarget(for: response) ?? response.target
+        let friendlyTarget = resolvedTarget.padded(
             by: 10,
             screenFrame: screenFrame
         )
+
+        let targetKey = [response.targetLabel, response.targetRole]
+            .compactMap { $0?.lowercased() }
+            .joined(separator: "|")
+
+        if !targetKey.isEmpty, targetKey == lastTargetKey {
+            repeatedTargetCount += 1
+        } else {
+            repeatedTargetCount = 0
+        }
+        lastTargetKey = targetKey
+
+        if repeatedTargetCount >= maximumRepeatedTargets {
+            overlayController.hide()
+            stopMouseListener()
+            currentTarget = nil
+            isProcessingClick = false
+            updateStatus("The same target was suggested repeatedly, so guidance stopped to protect your API usage.")
+            return
+        }
 
         currentTarget = friendlyTarget
 
         print("AI target label:", response.targetLabel ?? "nil")
         print("AI target role:", response.targetRole ?? "nil")
-        print("AI target box:", response.target)
+        print("Resolved target box:", friendlyTarget)
         
         overlayController.show(
             target: friendlyTarget,
@@ -179,6 +210,29 @@ final class GuidanceSessionManager {
         isProcessingClick = false
 
         updateStatus("Step \(currentStepNumber + 1) of \(maxAISteps): click inside the highlighted box.")
+    }
+
+    private func resolveTarget(for response: GuideResponse) -> HighlightTarget? {
+        guard let label = response.targetLabel,
+              accessibilityInspector.isTrusted else {
+            return nil
+        }
+
+        let elements = accessibilityInspector.visibleElements()
+        guard let match = accessibilityInspector.bestMatch(
+            label: label,
+            role: response.targetRole,
+            in: elements
+        ) else {
+            return nil
+        }
+
+        return HighlightTarget(
+            x: match.frame.minX,
+            y: match.frame.minY,
+            width: match.frame.width,
+            height: match.frame.height
+        )
     }
 
     private func startMouseListener() {

@@ -2,6 +2,13 @@ import Foundation
 import AppKit
 
 final class AIClient {
+    var isConfigured: Bool {
+        guard let key = ProcessInfo.processInfo.environment["OPENAI_API_KEY"] else {
+            return false
+        }
+        return !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     enum AIClientError: Error, LocalizedError {
         case missingAPIKey
         case failedToCreateImageData
@@ -41,7 +48,7 @@ final class AIClient {
         let prompt = buildPrompt(goal: goal, screenshot: screenshot)
 
         let requestBody = OpenAIRequest(
-            model: "gpt-5.4-mini",
+            model: ProcessInfo.processInfo.environment["OPENAI_MODEL"] ?? "gpt-5.4-mini",
             input: [
                 OpenAIInputMessage(
                     role: "user",
@@ -59,7 +66,8 @@ final class AIClient {
                     ]
                 )
             ],
-            max_output_tokens: 250
+            max_output_tokens: 500,
+            store: false
         )
 
         let response = try await sendRequest(
@@ -256,6 +264,7 @@ private struct OpenAIRequest: Codable {
     let model: String
     let input: [OpenAIInputMessage]
     let max_output_tokens: Int
+    let store: Bool
 }
 
 private struct OpenAIInputMessage: Codable {
